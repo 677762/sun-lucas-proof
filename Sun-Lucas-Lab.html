@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>下标之和 · 斐波那契数与卢卡斯数</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#162f34;font-family:system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;line-height:1.62;font-size:15px}
+main{max-width:780px;margin:0 auto;padding:25px 20px 40px}h1,h2,p{margin:0}
+h1{line-height:1.35;font-size:clamp(23px,5vw,32px);letter-spacing:-.04em;margin:5px 0 10px}h2{font-size:17px}
+.eyebrow,.chip,.resultLabel,.small{font-size:12px;font-weight:650;letter-spacing:.055em}.eyebrow{color:#006856;display:flex;align-items:center;gap:10px}.eyebrow:after{content:"";height:1px;background:#bfd2c6;flex:1}
+.desc,.small{color:#4b6567}.small{letter-spacing:0;font-weight:500}button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:42px;border:0;border-radius:8px;touch-action:manipulation;background:#e6ece5;font-weight:650;padding:8px 13px}
+button:hover{filter:brightness(.955)}button:focus-visible,input:focus-visible{outline:3px solid #e0a452;outline-offset:2px}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:18px 0 12px;padding:4px;background:#e2e9e2;border-radius:12px}.switch button{background:transparent;font-size:14px}
+.switch [aria-pressed=true]{background:white;box-shadow:0 2px 5px #18302412;color:#006555}
+form{display:flex;gap:9px;align-items:center}form label{white-space:nowrap;font-weight:650;font-size:14px}
+input[type=text]{border:1px solid #becdc6;background:#fff;min-width:0;width:100%;font-size:17px;line-height:1.3;border-radius:8px;padding:10px 12px;font-variant-numeric:tabular-nums}
+form button{flex:none;background:#006454;color:white;min-width:80px}.examples{display:flex;flex-wrap:wrap;gap:0 10px;align-items:center;margin:3px 0 10px}.examples button{color:#006554;background:transparent;font-weight:600;padding:4px 0;font-size:13px;min-height:34px}
+.grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.answer{background:#113d3c;color:#fff;border-radius:13px;padding:15px 16px;overflow-wrap:anywhere}.answer.alt{background:#dceee4;color:#154639}
+.answer .small{color:inherit;opacity:.86;display:block;margin-top:4px}.resultLabel{opacity:.9;letter-spacing:0;font-size:13px}
+.num{font:600 clamp(25px,5vw,34px)/1.28 Georgia,serif;font-variant-numeric:lining-nums tabular-nums}.num.long{font-family:monospace;font-size:15px;line-height:1.55}
+section{margin-top:15px;padding:17px 18px;background:#fff;border:1px solid #dce3db;border-radius:13px;overflow-wrap:anywhere}
+.detail{font-size:13px;color:#425e5d;margin-top:9px}.chip{background:#dff5e7;color:#005846;letter-spacing:0;border-radius:5px;padding:4px 7px;white-space:nowrap}.chip.no{background:#fff1df;color:#91410b}
+.row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.eq{font:500 22px/1.45 Georgia,serif;margin:12px 0 4px}.eq sub{font-size:.65em}.eq.big{font-size:15px}
+.track{display:flex;align-items:center;gap:10px;margin-top:12px}input[type=range]{min-width:0;width:100%;accent-color:#006654}.track button{font-size:19px;line-height:1;padding:7px 12px;min-width:38px}
+#jump{background:#e9f1ea;font-size:13px;padding:8px 10px}table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid #e3ebe6;text-align:left;padding:8px 3px}th{font-size:12px;color:#496360;font-weight:600}td:last-child,th:last-child{text-align:right;width:18%}td:last-child{color:#006655;font-weight:700}tr:last-child td{border:0}.formula{margin:13px 0 4px;font:20px/1.4 Georgia,serif;color:#075f51}footer{padding:15px 4px}a{color:#006151}#error{color:#903519;font-size:14px}summary{cursor:pointer;font-weight:650}details p{margin-top:8px;font-size:14px}details+details{margin-top:13px}sup{font-size:.72em}
+@media(max-width:500px){main{padding:18px 14px 24px}section{padding:14px}.grid{gap:8px}.answer{padding:12px}.switch button{padding:8px 4px}body{font-size:14px}.eq{font-size:20px}.chip{font-size:11px}.row h2{font-size:16px}}
+</style>
+</head><body>
+<main>
+<div class="eyebrow">数论实验室　/　<span id="id">OEIS A247940</span></div>
+<h1>两项之和能被下标之和整除吗？</h1>
+<p id="intro" class="desc"></p>
+<div class="switch" role="group" aria-label="数列">
+<button id="F" aria-pressed="false">斐波那契数 F</button>
+<button id="L" aria-pressed="true">卢卡斯数 L</button></div>
+<form id="entry"><label for="n">下标 n</label><input type="text" autocomplete="off" inputmode="numeric" maxlength="100" id="n" value="34" aria-describedby="error"><button>验算</button></form>
+<div id="error" role="alert"></div>
+<div class="examples"><span class="small">试一试</span><button data-eg="L34">L · 34</button><button data-eg="F2">F · 2</button><button data-eg="F1">F · 1</button><button data-eg="L3">L · 3</button><button data-eg="F1000000000000000000">F · 10¹⁸</button></div>
+<div id="results" aria-live="polite">
+<div class="grid">
+<div class="answer"><div class="resultLabel">逐个检验的最小 m</div><div id="min" class="num"></div><p id="checked" class="small"></p></div>
+<div class="answer alt"><div class="resultLabel">公式给出的首个 m</div><div id="first" class="num"></div><p id="compare" class="small"></p></div>
+</div>
+<section><div class="row"><h2 id="choice"></h2><span id="status" class="chip"></span></div>
+<div class="eq" id="equation"></div>
+<p class="detail" id="residue"></p>
+<div id="sliderBox"><div class="track">
+<button id="prev" aria-label="减一">−</button><input aria-label="选择候选下标 m" id="slider" type="range" min="35" max="1216" value="1216"><button id="next" aria-label="加一">+</button></div>
+<div class="row"><span class="small">拖动滑块，检查其他 m</span><button id="jump">回到最小解</button></div></div>
+</section>
+<section><h2>同一个 n 的无穷多个解</h2><p id="rule" class="formula"></p><p id="rulewhy" class="detail"></p>
+<table><thead><tr><th style="width:13%">j</th><th>除数 t</th><th>解 m</th><th>和的余数</th></tr></thead><tbody id="list"></tbody></table>
+<p class="small">表中列出前四个构造解。每个余数都由页面实时计算。</p></section>
+</div>
+<section>
+<details><summary>为什么公式能一直给出解？</summary>
+<p>把 t 取成 m+n，就能写成 m=t−n。令 M 为第一行是 1、1，第二行是 1、0 的矩阵。M 的 j 次方右上角是 Fⱼ，主对角线之和是 Lⱼ。</p>
+<p>例如斐波那契题的偶数 n，取 t=24×2ʲ。M 的 6 次方模 2 等于单位矩阵，反复平方可以把模数提升到 2ʲ⁺³。又因为 M 的 8 次方模 3 等于单位矩阵，所以 M 的 t 次方模 t 仍等于单位矩阵。于是 F 的第 t−n 项模 t 等于第 −n 项，也就是第 n 项的相反数。</p>
+<p>其余分支见配套证明。这四个公式中，初值最多为 24，倍率最多为 25。第一个超过 2n 的 t 至多为 50n，因此一定能在 49n 以内找到一个解。</p></details>
+<details><summary>最小解会离 n 多远？</summary>
+<p>斐波那契题中 m/n 的最大值为 11，只有 n=2 时达到。卢卡斯题中最大值为 608/17，只有 n=34 时达到。两题都满足 m/n 趋于 1，这里的 m 均指最小解。</p>
+<p>页面对 1 至 13020 的输入逐个检查 m，按余数判断最小解。更大输入只展示构造解。主证明的无穷性及 49n 上界经过 Lean 验证，精确上界由数学证明结合有限核验得到，极限另有数学证明。</p></details>
+</section>
+<footer class="small">本页可离线使用，支持最多 100 位正整数。原题见 <a href="https://oeis.org/A247937">A247937</a> 与 <a href="https://oeis.org/A247940">A247940</a>。</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let kind='L', N=34n, minM=1216n, first=1216n;
+// Independent exact computation for small inputs. All intermediates < 2^53.
+function small(i,t,L){
+ let a=0,b=1;
+ for(let mask=1<<(31-Math.clz32(i));mask;mask>>=1){
+  let p=a*(2*b+t-a)%t,q=(a*a+b*b)%t;
+  if(i&mask){a=q;b=(p+q)%t}else{a=p;b=q}
+ }
+ return L?(2*b+t-a)%t:a;
+}
+// Matrix powering with BigInt for every displayed residue.
+function term(i,t){
+ const mul=([a,b,c,d],[e,f,g,h])=>[(a*e+b*g)%t,(a*f+b*h)%t,(c*e+d*g)%t,(c*f+d*h)%t];
+ let x=[1n,0n,0n,1n],z=[1n,1n,1n,0n];
+ while(i){if(i&1n)x=mul(x,z);z=mul(z,z);i>>=1n}
+ return kind==='F'?x[1]:(x[0]+x[3])%t;
+}
+function least(n,m,L){
+ for(let k=n+1;k<=m;k++)if((small(n,n+k,L)+small(k,n+k,L))%(n+k)===0)return BigInt(k);
+ throw new Error('未能复核构造解。');
+}
+function showChoice(m){
+ let t=m+N,a=term(m,t),b=term(N,t),r=(a+b)%t;
+ $('choice').textContent='检验 m = '+m;
+ $('equation').className='eq'+(String(t).length>9?' big':'');
+ $('equation').innerHTML=kind+'<sub>'+m+'</sub> + '+kind+'<sub>'+N+'</sub> ≡ '+a+' + '+b+' ≡ '+r+' <span style="font-size:.73em;white-space:normal">(mod '+t+')</span>';
+ $('residue').textContent='模数 t = m + n = '+t+'。两项分别取余，相加后再除以 '+t+'，余数为 '+r+'。';
+ $('status').className='chip'+(r?' no':'');$('status').textContent=r?'不能整除':'可以整除';
+}
+function calc(){
+ let raw=$('n').value.trim();
+ $('error').textContent='';
+ $('F').setAttribute('aria-pressed',kind==='F');$('L').setAttribute('aria-pressed',kind==='L');
+ $('id').textContent='OEIS A'+(kind==='F'?'247937':'247940');
+ $('intro').textContent=(kind==='F'?'初值为 0、1。':'初值为 2、1。')+'从下标 0 开始，后项是前两项之和。求最小的 m > n，使第 m 项与第 n 项之和能被 m+n 整除。';
+ if(!/^[0-9]{1,100}$/.test(raw)||BigInt(raw)<1n){
+  $('error').textContent='请输入 1 至 100 位的正整数。';$('results').hidden=true;return;
+ }
+ $('results').hidden=false;N=BigInt(raw);
+ let v=kind==='L', pos=(N%2n===1n)===v, r=N%3n;
+ let [c,d]=pos?[24n,2n]:r===0n?[12n,3n]:r===1n?[2n,25n]:[10n,25n];
+ let t=c,j=0;
+ while(t<=2n*N){t*=d;j++}
+ first=t-N;
+ const search=N<=13020n;
+ minM=search?least(Number(N),Number(first),v):null;
+ $('min').textContent=search?String(minM):'未搜索';
+ $('min').className=search?'num':'num long';
+ $('first').textContent=String(first);$('first').className=String(first).length>8?'num long':'num';
+ $('checked').textContent=search?'已排除 '+(minM-N-1n)+' 个更小的候选':'n ≤ 13020 时逐项核验';
+ $('compare').textContent=!search?'已用大整数验算':first===minM?'恰好是最小解':'比最小解大 '+(first-minM);
+ $('sliderBox').hidden=!search;
+ if(search){let s=$('slider');s.min=String(N+1n);s.max=String(first);s.value=String(minM)}
+ showChoice(search?minM:first);
+ $('rule').innerHTML='t = '+c+' × '+d+'<sup>j</sup>　 m = t − n';
+ $('rulewhy').textContent='这里 n 是'+(N%2n?'奇数':'偶数')+(pos?'':'，除以 3 的余数为 '+r)+'。取 j = 0, 1, 2, …，跳过所有 t ≤ 2n 的项。';
+ $('list').replaceChildren();
+ for(let i=0;i<4;i++,t*=d){
+  let m=t-N, rem=(term(m,t)+term(N,t))%t;
+  let row=$('list').insertRow();
+  for(let x of [j+i,t,m,rem])row.insertCell().textContent=String(x);
+ }
+}
+$('entry').onsubmit=e=>{e.preventDefault();calc()};
+for(let k of ['F','L'])$(k).onclick=()=>{kind=k;calc()};
+document.querySelectorAll('[data-eg]').forEach(b=>b.onclick=()=>{kind=b.dataset.eg[0];$('n').value=b.dataset.eg.slice(1);calc()});
+$('slider').oninput=()=>showChoice(BigInt($('slider').value));
+$('prev').onclick=()=>{$('slider').stepDown();$('slider').oninput()};
+$('next').onclick=()=>{$('slider').stepUp();$('slider').oninput()};
+$('jump').onclick=()=>{$('slider').value=String(minM);showChoice(minM)};
+calc();
+</script></body></html>
